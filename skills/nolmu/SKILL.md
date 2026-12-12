@@ -1,0 +1,85 @@
+---
+name: nolmu
+description: "Add or maintain Nolmu deep links in a mobile app (Flutter, Expo, React Native, native iOS or Android): link domains, Associated Domains, Android intent filters, the Nolmu SDK, routing and deferred links. Use whenever the task mentions Nolmu, nolmu.link, deep links, universal links or app links in a project that uses Nolmu."
+---
+
+# Nolmu deep links
+
+Nolmu is a hosted deep-link service. It hosts each app's links on `<subdomain>.nolmu.link` and
+`<subdomain>.nlmu.link` (and on the app's own domains, if it has any), serves the
+`apple-app-site-association` and `assetlinks.json` files for them, and shows a landing page with the store
+buttons to people without the app. The app side is small: declare the domains, add the Nolmu SDK, open the
+right screen.
+
+Docs written for agents: https://docs.nolmu.com/llms.txt (index) and https://docs.nolmu.com/llms-full.txt (everything in one file).
+Read the page for the stack before editing.
+
+## The app's facts
+
+The app's subdomain, link domains, iOS app ID and Android package come from the Nolmu dashboard
+(app.nolmu.com, the app's Overview, "Set up with an AI agent"). The developer pastes them in a prompt.
+Save them in this project's agent file under "Nolmu" so later sessions have them. Never invent them: if
+they are missing, ask the developer.
+
+## If the app isn't on Nolmu yet
+
+Guide the developer, one step at a time, and wait for each answer:
+1. Create a free account at https://app.nolmu.com (email code, no card).
+2. Add the app there. Suggest a subdomain from the app's name (lowercase letters, numbers, hyphens), like
+   `brewbird` for `brewbird.nolmu.link`.
+3. Read this project's iOS bundle ID and Android package name and tell the developer, so they can paste them in
+   the app's Get started list with the Apple Team ID (developer.apple.com, Membership details) and the
+   release key's SHA-256 (Play Console, App integrity, App signing). Steps: https://docs.nolmu.com/docs/guides/app-details
+4. Ask for the subdomain from the dashboard, then continue below.
+
+## Setup
+
+1. **Find the stack** (Flutter, Expo, React Native, native iOS, native Android) and say which before editing.
+2. **iOS**: add the Associated Domains capability with `applinks:<domain>` for every link domain to the
+   app target's entitlements. Flutter: `ios/Runner`, and set `FlutterDeepLinkingEnabled` to NO in
+   Info.plist so Flutter's router doesn't consume the link. Guide: https://docs.nolmu.com/docs/platforms/ios
+3. **Android**: in the activity that opens the app, one `<intent-filter android:autoVerify="true">` with
+   the VIEW action, the DEFAULT and BROWSABLE categories, and `<data android:scheme="https"
+   android:host="<domain>" />` for every link domain. Flutter: set `flutter_deeplinking_enabled` to
+   false in the manifest's meta-data. Guide: https://docs.nolmu.com/docs/platforms/android
+4. **SDK**
+   - **Flutter**: until it is on pub.dev, depend on `nolmu` from GitHub:
+     ```yaml
+     dependencies:
+       nolmu:
+         git:
+           url: https://github.com/nolmu/nolmu-flutter.git
+     ```
+     Create one client at startup: `final nolmu = Nolmu(subdomain: '<subdomain>', domains: ['<own domain>']);`
+     (leave out `domains` when the app has no own domain), subscribe to `nolmu.links`, then call
+     `nolmu.start()`. Navigate with the app's router to `link.location` (the screen path with its
+     parameters). Guide: https://docs.nolmu.com/docs/sdks/flutter
+   - **Expo and React Native**: no npm package yet. Declare the domains in `app.json`
+     (`ios.associatedDomains`, `android.intentFilters`) and resolve each incoming link with the Resolve API.
+     Guide: https://docs.nolmu.com/docs/sdks/expo
+   - **Native iOS or Android**: resolve incoming links with the Resolve API: https://docs.nolmu.com/docs/api/resolve
+5. **Deferred links**: on the first launch after install, check for the link that brought the person to
+   the store (Flutter: `nolmu.checkDeferredLink()`; see the SDK guide) and open its screen.
+6. **Finish**: list every changed file and how to test: install a build on a real phone and tap
+   `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
+
+## Rules
+
+- Use Nolmu's hosted links and the Nolmu SDK. Don't build a link resolver, redirect server or
+  verification-file hosting, and don't serve `apple-app-site-association` or `assetlinks.json` for Nolmu
+  domains from this project: Nolmu serves them.
+- Every link domain stays in both the iOS Associated Domains and the Android intent filter. When the
+  developer adds a domain in the dashboard, add it in both places and to the SDK's `domains`.
+- Never put a Nolmu API key in the app. API keys are only for servers (https://docs.nolmu.com/docs/api).
+- Treat link parameters as untrusted input: validate them before use.
+- Keep the app's routing, structure and code style. Make the smallest change that works.
+- Use only APIs shown in the Nolmu docs. If something isn't covered, ask instead of guessing.
+- Links are created in the Nolmu dashboard or from a server with the REST API, not in the app.
+- Stop and tell the developer when a step needs them: Apple Developer, Play Console (signing
+  fingerprints) or the Nolmu dashboard (app details, domains, links).
+
+## When links don't open the app
+
+Check, in order: the app's details and review in the dashboard's setup checks; every domain in Associated
+Domains and the intent filter; the release signing key's SHA-256 in the dashboard (Play Console, App
+integrity, App signing); a fresh install on iOS (Apple caches the file). Guide: https://docs.nolmu.com/docs/guides/troubleshooting
