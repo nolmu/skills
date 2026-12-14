@@ -14,7 +14,9 @@ right screen.
 Each app also gets a link page at `https://<subdomain>.nolmu.link`, where wrong links land too. The
 developer designs it in the dashboard (Link page). It has no API; don't build one in the app.
 
-Agent docs: https://docs.nolmu.com/llms.txt (index), https://docs.nolmu.com/llms-full.txt (all). Read the stack's page before editing.
+Agent docs: https://docs.nolmu.com/llms.txt (index), https://docs.nolmu.com/llms-full.txt (all). Every page also comes as plain
+Markdown: add `.md` to its address (https://docs.nolmu.com/docs/sdks/flutter.md). Read the stack's page before editing,
+and copy code from the Markdown version.
 
 ## The app's facts
 
@@ -32,6 +34,9 @@ Guide the developer one step at a time:
 3. Read this project's iOS bundle ID and Android package name for the developer to paste in
    the app's Get started list with the Apple Team ID (developer.apple.com, Membership details) and the
    release key's SHA-256 (Play Console, App integrity, App signing). Steps: https://docs.nolmu.com/docs/guides/app-details
+   The Play app signing key exists only after the first build is uploaded to Play Console, and it is not
+   the upload key. Order: create the app in Play Console, upload a build (internal testing), copy the
+   "App signing key certificate" SHA-256, add it in Nolmu. Guide: https://docs.nolmu.com/docs/guides/google-play-testing
 4. Ask for the subdomain from the dashboard, then continue below.
 
 ## Setup
@@ -49,7 +54,11 @@ Guide the developer one step at a time:
      Create one client at startup: `final nolmu = Nolmu(subdomain: '<subdomain>', domains: ['<own domain>']);`
      (no `domains` without an own domain), subscribe to `nolmu.links`, then call
      `nolmu.start()`. Navigate with the app's router to `link.location` (the screen path with its
-     parameters). Guide: https://docs.nolmu.com/docs/sdks/flutter
+     parameters; `router.go(link.location)` with go_router, `navigatorKey.currentState?.pushNamed(link.location)`
+     with plain Navigator). Requirements: package 0.2.0 or later (it adds the Android `INTERNET`
+     permission, which Flutter adds to debug builds only; on an older version add it to the manifest),
+     Android `minSdk` 24, iOS 15, and `flutter_deeplinking_enabled` false. Listen to `nolmu.errors` to
+     see why a link wasn't delivered (unknown link, network, server). Guide: https://docs.nolmu.com/docs/sdks/flutter
    - **Expo and React Native**: `npx expo install @nolmu/react-native expo-application expo-clipboard
      @react-native-async-storage/async-storage`. In `app.json` add the plugin `["@nolmu/react-native",
      { "subdomain": "<subdomain>", "customDomains": ["<own domain>"] }]` (it does steps 2 and 3). Client:
@@ -59,7 +68,8 @@ Guide the developer one step at a time:
    - **Native iOS or Android**: resolve incoming links with the Resolve API: https://docs.nolmu.com/docs/api/resolve
 5. **Deferred links**: on the first launch after install, check for the link that brought the person to
    the store (`nolmu.checkDeferredLink()` in both SDKs; on iOS show `NolmuPasteButton` when it asks for a
-   paste; see the SDK guide) and open its screen.
+   paste; see the SDK guide). On Android a found link also arrives on `links`: if links already open
+   from there, don't open it again from the result.
 6. **Finish**: list every changed file and how to test: on a real phone, tap
    `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
 
@@ -81,6 +91,7 @@ Guide the developer one step at a time:
 
 ## When links don't open the app
 
-Check in order: the dashboard's setup checks; every domain in Associated
+Check in order: the dashboard's setup checks; a release build that opens the app but not the screen
+(Android `INTERNET` permission, see `nolmu.errors`); every domain in Associated
 Domains and the intent filter; the release signing key's SHA-256 in the dashboard (Play Console, App
 integrity, App signing); a fresh install on iOS (Apple caches the file). Guide: https://docs.nolmu.com/docs/guides/troubleshooting
