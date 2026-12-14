@@ -43,23 +43,21 @@ Guide the developer, one step at a time, and wait for each answer:
    android:host="<domain>" />` for every link domain. Flutter: set `flutter_deeplinking_enabled` to
    false in the manifest's meta-data. Guide: https://docs.nolmu.com/docs/platforms/android
 4. **SDK**
-   - **Flutter**: until it is on pub.dev, depend on `nolmu` from GitHub:
-     ```yaml
-     dependencies:
-       nolmu:
-         git:
-           url: https://github.com/nolmu/nolmu-flutter.git
-     ```
+   - **Flutter**: run `flutter pub add nolmu` (https://pub.dev/packages/nolmu).
      Create one client at startup: `final nolmu = Nolmu(subdomain: '<subdomain>', domains: ['<own domain>']);`
      (leave out `domains` when the app has no own domain), subscribe to `nolmu.links`, then call
      `nolmu.start()`. Navigate with the app's router to `link.location` (the screen path with its
      parameters). Guide: https://docs.nolmu.com/docs/sdks/flutter
-   - **Expo and React Native**: no npm package yet. Declare the domains in `app.json`
-     (`ios.associatedDomains`, `android.intentFilters`) and resolve each incoming link with the Resolve API.
-     Guide: https://docs.nolmu.com/docs/sdks/expo
+   - **Expo and React Native**: `npx expo install @nolmu/react-native expo-application expo-clipboard
+     @react-native-async-storage/async-storage`. In `app.json` add the plugin `["@nolmu/react-native",
+     { "subdomain": "<subdomain>", "customDomains": ["<own domain>"] }]` (it does steps 2 and 3). Client:
+     `createNolmu({ subdomain, domains })`. Expo Router: export `nolmu.redirectSystemPath` as
+     `redirectSystemPath` from `app/+native-intent.tsx`; otherwise `useNolmuLinks`. Use a dev build, not
+     Expo Go. Guide: https://docs.nolmu.com/docs/sdks/expo
    - **Native iOS or Android**: resolve incoming links with the Resolve API: https://docs.nolmu.com/docs/api/resolve
 5. **Deferred links**: on the first launch after install, check for the link that brought the person to
-   the store (Flutter: `nolmu.checkDeferredLink()`; see the SDK guide) and open its screen.
+   the store (`nolmu.checkDeferredLink()` in both SDKs; on iOS show `NolmuPasteButton` when it asks for a
+   paste; see the SDK guide) and open its screen.
 6. **Finish**: list every changed file and how to test: install a build on a real phone and tap
    `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
 
@@ -69,12 +67,13 @@ Guide the developer, one step at a time, and wait for each answer:
   verification-file hosting, and don't serve `apple-app-site-association` or `assetlinks.json` for Nolmu
   domains from this project: Nolmu serves them.
 - Every link domain stays in both the iOS Associated Domains and the Android intent filter. When the
-  developer adds a domain in the dashboard, add it in both places and to the SDK's `domains`.
+  developer adds a domain in the dashboard, add it in both places (Expo: the plugin's `customDomains`) and to the SDK client's `domains`.
 - Never put a Nolmu API key in the app. API keys are only for servers (https://docs.nolmu.com/docs/api).
 - Treat link parameters as untrusted input: validate them before use.
 - Keep the app's routing, structure and code style. Make the smallest change that works.
 - Use only APIs shown in the Nolmu docs. If something isn't covered, ask instead of guessing.
-- Links are created in the Nolmu dashboard or from a server with the REST API, not in the app.
+- Links are created in the Nolmu dashboard or from a server with the REST API (Node.js:
+  `@nolmu/api`), not in the app.
 - Stop and tell the developer when a step needs them: Apple Developer, Play Console (signing
   fingerprints) or the Nolmu dashboard (app details, domains, links).
 
