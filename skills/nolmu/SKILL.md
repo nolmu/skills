@@ -11,8 +11,10 @@ Nolmu is a hosted deep-link service. It hosts each app's links on `<subdomain>.n
 buttons to people without the app. The app side is small: declare the domains, add the Nolmu SDK, open the
 right screen.
 
-Docs written for agents: https://docs.nolmu.com/llms.txt (index) and https://docs.nolmu.com/llms-full.txt (everything in one file).
-Read the page for the stack before editing.
+Each app also gets a link page at `https://<subdomain>.nolmu.link`, where wrong links land too. The
+developer designs it in the dashboard (Link page). It has no API; don't build one in the app.
+
+Agent docs: https://docs.nolmu.com/llms.txt (index), https://docs.nolmu.com/llms-full.txt (all). Read the stack's page before editing.
 
 ## The app's facts
 
@@ -23,11 +25,11 @@ they are missing, ask the developer.
 
 ## If the app isn't on Nolmu yet
 
-Guide the developer, one step at a time, and wait for each answer:
+Guide the developer one step at a time:
 1. Create a free account at https://app.nolmu.com (email code, no card).
 2. Add the app there. Suggest a subdomain from the app's name (lowercase letters, numbers, hyphens), like
    `brewbird` for `brewbird.nolmu.link`.
-3. Read this project's iOS bundle ID and Android package name and tell the developer, so they can paste them in
+3. Read this project's iOS bundle ID and Android package name for the developer to paste in
    the app's Get started list with the Apple Team ID (developer.apple.com, Membership details) and the
    release key's SHA-256 (Play Console, App integrity, App signing). Steps: https://docs.nolmu.com/docs/guides/app-details
 4. Ask for the subdomain from the dashboard, then continue below.
@@ -45,7 +47,7 @@ Guide the developer, one step at a time, and wait for each answer:
 4. **SDK**
    - **Flutter**: run `flutter pub add nolmu` (https://pub.dev/packages/nolmu).
      Create one client at startup: `final nolmu = Nolmu(subdomain: '<subdomain>', domains: ['<own domain>']);`
-     (leave out `domains` when the app has no own domain), subscribe to `nolmu.links`, then call
+     (no `domains` without an own domain), subscribe to `nolmu.links`, then call
      `nolmu.start()`. Navigate with the app's router to `link.location` (the screen path with its
      parameters). Guide: https://docs.nolmu.com/docs/sdks/flutter
    - **Expo and React Native**: `npx expo install @nolmu/react-native expo-application expo-clipboard
@@ -58,7 +60,7 @@ Guide the developer, one step at a time, and wait for each answer:
 5. **Deferred links**: on the first launch after install, check for the link that brought the person to
    the store (`nolmu.checkDeferredLink()` in both SDKs; on iOS show `NolmuPasteButton` when it asks for a
    paste; see the SDK guide) and open its screen.
-6. **Finish**: list every changed file and how to test: install a build on a real phone and tap
+6. **Finish**: list every changed file and how to test: on a real phone, tap
    `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
 
 ## Rules
@@ -70,8 +72,8 @@ Guide the developer, one step at a time, and wait for each answer:
   developer adds a domain in the dashboard, add it in both places (Expo: the plugin's `customDomains`) and to the SDK client's `domains`.
 - Never put a Nolmu API key in the app. API keys are only for servers (https://docs.nolmu.com/docs/api).
 - Treat link parameters as untrusted input: validate them before use.
-- Keep the app's routing, structure and code style. Make the smallest change that works.
-- Use only APIs shown in the Nolmu docs. If something isn't covered, ask instead of guessing.
+- Keep the app's routing and code style; make the smallest change that works.
+- Use only APIs in the Nolmu docs; ask instead of guessing.
 - Links are created in the Nolmu dashboard or from a server with the REST API (Node.js:
   `@nolmu/api`), not in the app.
 - Stop and tell the developer when a step needs them: Apple Developer, Play Console (signing
@@ -79,6 +81,6 @@ Guide the developer, one step at a time, and wait for each answer:
 
 ## When links don't open the app
 
-Check, in order: the app's details and review in the dashboard's setup checks; every domain in Associated
+Check in order: the dashboard's setup checks; every domain in Associated
 Domains and the intent filter; the release signing key's SHA-256 in the dashboard (Play Console, App
 integrity, App signing); a fresh install on iOS (Apple caches the file). Guide: https://docs.nolmu.com/docs/guides/troubleshooting
