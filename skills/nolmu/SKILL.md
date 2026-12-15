@@ -77,6 +77,22 @@ Guide the developer one step at a time:
 6. **Finish**: list every changed file and how to test: on a real phone, tap
    `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
 
+## Moving from Firebase Dynamic Links
+
+If the project still uses Firebase Dynamic Links (Flutter `firebase_dynamic_links`, React Native
+`@react-native-firebase/dynamic-links`, iOS `FirebaseDynamicLinks`, Android `firebase-dynamic-links`):
+1. Remove that package and its link handling, and open screens from the Nolmu SDK's `links` instead.
+   Google shut the service down in August 2025, so it no longer delivers links.
+2. Remove `*.page.link` from the Associated Domains and the intent filter: Google owns that domain and it
+   can't move. Keep the app's own link domain only if the developer adds it in the Nolmu dashboard (Domains).
+3. Tell the developer the old links can be brought back in the dashboard (Links, Import: the Google Takeout
+   export, or pasted long links). Each comes back with the same path and screen. Code that read Firebase's
+   deep link can read the same address from `link.params['deep_link']` (Flutter) or
+   `link.params.deep_link` (React Native) on imported links. Guide: https://docs.nolmu.com/docs/guides/firebase-migration
+4. A server that made links with Firebase's `shortLinks` API can call
+   `https://api.nolmu.com/v1/shortLinks` with the same body and a Nolmu API key in the
+   `Authorization: Bearer` header (never `?key=`). Server only. Guide: https://docs.nolmu.com/docs/api/links
+
 ## Rules
 
 - Use Nolmu's hosted links and the Nolmu SDK. Don't build a link resolver, redirect server or
