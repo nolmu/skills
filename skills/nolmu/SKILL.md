@@ -38,8 +38,8 @@ Guide the developer one step at a time:
    the upload key. Order: create the app in Play Console, upload a build (internal testing), copy the
    app signing key's SHA-256, add it in Nolmu. Easiest: the App signing page (Protected with Play, Manage
    Play app signing) has a "Digital Asset Links JSON" box at the bottom; the developer pastes it whole into
-   Nolmu's fingerprints box (the page also lists an upload key and can list a post-quantum key, so copying
-   by hand is easy to get wrong). Don't host that file
+   Nolmu's fingerprints box. By hand, the right one is the Classical key's SHA-256 under App signing key,
+   not the post-quantum key's or the upload key's. Don't host that file
    in this project; Nolmu serves it. Guide: https://docs.nolmu.com/docs/guides/google-play-testing
 4. Ask for the subdomain from the dashboard, then continue below.
 
