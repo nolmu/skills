@@ -33,11 +33,13 @@ Guide the developer one step at a time:
    `brewbird` for `brewbird.nolmu.link`.
 3. Read this project's iOS bundle ID and Android package name for the developer to paste in
    the app's Get started list with the Apple Team ID (developer.apple.com, Membership details) and the
-   release key's SHA-256 (Play Console, App integrity, App signing). Steps: https://docs.nolmu.com/docs/guides/app-details
+   release key's SHA-256 (Play Console, Protected with Play, Manage Play app signing). Steps: https://docs.nolmu.com/docs/guides/app-details
    The Play app signing key exists only after the first build is uploaded to Play Console, and it is not
    the upload key. Order: create the app in Play Console, upload a build (internal testing), copy the
-   "App signing key certificate" SHA-256, add it in Nolmu. The App signing page also has a "Digital Asset
-   Links JSON" box: the developer can paste it whole into Nolmu's fingerprints box. Don't host that file
+   app signing key's SHA-256, add it in Nolmu. Easiest: the App signing page (Protected with Play, Manage
+   Play app signing) has a "Digital Asset Links JSON" box at the bottom; the developer pastes it whole into
+   Nolmu's fingerprints box (the page also lists an upload key and can list a post-quantum key, so copying
+   by hand is easy to get wrong). Don't host that file
    in this project; Nolmu serves it. Guide: https://docs.nolmu.com/docs/guides/google-play-testing
 4. Ask for the subdomain from the dashboard, then continue below.
 
