@@ -47,8 +47,10 @@ Guide the developer one step at a time:
 
 1. **Find the stack** (Flutter, Expo, React Native, native iOS, native Android) and say which before editing.
 2. **iOS**: add the Associated Domains capability with `applinks:<domain>` for every link domain to the
-   app target's entitlements. Flutter: `ios/Runner`, and set `FlutterDeepLinkingEnabled` to NO in
-   Info.plist so Flutter's router doesn't consume the link. Guide: https://docs.nolmu.com/docs/platforms/ios
+   app target's entitlements. Flutter: `ios/Runner/Runner.entitlements`; if the project has no
+   entitlements file yet, also add `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;` to the Runner
+   target's Debug, Release and Profile build settings in `project.pbxproj` (otherwise the file is ignored).
+   Set `FlutterDeepLinkingEnabled` to NO in Info.plist so Flutter's router doesn't consume the link. Guide: https://docs.nolmu.com/docs/platforms/ios
 3. **Android**: in the activity that opens the app, one `<intent-filter android:autoVerify="true">` with
    the VIEW action, the DEFAULT and BROWSABLE categories, and `<data android:scheme="https"
    android:host="<domain>" />` for every link domain. Flutter: set `flutter_deeplinking_enabled` to
@@ -71,8 +73,9 @@ Guide the developer one step at a time:
      Expo Go. Guide: https://docs.nolmu.com/docs/sdks/expo
    - **Native iOS or Android**: resolve incoming links with the Resolve API: https://docs.nolmu.com/docs/api/resolve
 5. **Deferred links**: on the first launch after install, check for the link that brought the person to
-   the store (`nolmu.checkDeferredLink()` in both SDKs; on iOS show `NolmuPasteButton` when it asks for a
-   paste; see the SDK guide). On Android a found link also arrives on `links`: if links already open
+   the store (`nolmu.checkDeferredLink()` in both SDKs; on iOS, when it asks for a paste, show the
+   ready-made `NolmuPasteScreen` with the app's own title and colours, or `NolmuPasteButton` in a screen of
+   the app's own; see the SDK guide). On Android a found link also arrives on `links`: if links already open
    from there, don't open it again from the result.
 6. **Finish**: list every changed file and how to test: on a real phone, tap
    `https://<subdomain>.nolmu.link/<path>` for a link the developer created in the dashboard.
@@ -82,7 +85,8 @@ Guide the developer one step at a time:
 If the project still uses Firebase Dynamic Links (Flutter `firebase_dynamic_links`, React Native
 `@react-native-firebase/dynamic-links`, iOS `FirebaseDynamicLinks`, Android `firebase-dynamic-links`):
 1. Remove that package and its link handling, and open screens from the Nolmu SDK's `links` instead.
-   Google shut the service down in August 2025, so it no longer delivers links.
+   Google shuts the service down on 11 January 2027; after that it delivers no links. Until then, old
+   page.link links still reach only app versions that keep the Firebase SDK.
 2. Remove `*.page.link` from the Associated Domains and the intent filter: Google owns that domain and it
    can't move. Keep the app's own link domain only if the developer adds it in the Nolmu dashboard (Domains).
 3. Tell the developer the old links can be brought back in the dashboard (Links, Import: the Google Takeout
